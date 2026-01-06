@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Sa‘ida alladhīna – Educatief Spel | Nuzhat Abi Rabee</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+
+<!-- ===== PWA MANIFEST MET APP-ICOON ===== -->
+<link rel="manifest" href="data:application/json,{
+  &quot;name&quot;:&quot;Sa‘ida alladhīna – Educatief Spel&quot;,
+  &quot;short_name&quot;:&quot;Nuzhat&quot;,
+  &quot;start_url&quot;:&quot;.&quot;,
+  &quot;display&quot;:&quot;standalone&quot;,
+  &quot;background_color&quot;:&quot;#0f172a&quot;,
+  &quot;theme_color&quot;:&quot;#0f172a&quot;,
+  &quot;lang&quot;:&quot;nl&quot;,
+  &quot;icons&quot;:[
+    {
+      &quot;src&quot;:&quot;icon-192.png&quot;,
+      &quot;sizes&quot;:&quot;192x192&quot;,
+      &quot;type&quot;:&quot;image/png&quot;
+    },
+    {
+      &quot;src&quot;:&quot;icon-512.png&quot;,
+      &quot;sizes&quot;:&quot;512x512&quot;,
+      &quot;type&quot;:&quot;image/png&quot;
+    }
+  ]
+}">
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#0f172a;
+  color:#f8fafc;
+  margin:0;
+}
+.container{
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+}
+.card{
+  background:#1e293b;
+  border-radius:10px;
+  padding:20px;
+  margin-bottom:20px;
+}
+h1,h2{color:#38bdf8;}
+button{
+  background:#2563eb;
+  color:white;
+  border:none;
+  padding:10px 16px;
+  border-radius:6px;
+  cursor:pointer;
+}
+.choice{
+  background:#334155;
+  padding:10px;
+  border-radius:6px;
+  margin:8px 0;
+  cursor:pointer;
+}
+.choice:hover{background:#475569;}
+.correct{background:#16a34a!important;}
+.wrong{background:#dc2626!important;}
+.hidden{display:none;}
+.footer{
+  text-align:center;
+  font-size:13px;
+  color:#94a3b8;
+  margin-top:30px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Interactief Leer­spel</h1>
+
+<div id="intro" class="card">
+<h2>Start</h2>
+<p>
+Dit educatieve spel is ontwikkeld door <strong>Nuzhat Abi Rabee</strong>  
+en is volledig gebaseerd op de tekst van het boek.
+</p>
+<button onclick="startGame()">Start het spel</button>
+</div>
+
+<div id="game" class="card hidden">
+<h2 id="question"></h2>
+<div id="choices"></div>
+</div>
+
+<div id="result" class="card hidden">
+<h2>Einde</h2>
+<p id="score"></p>
+<button onclick="location.reload()">Opnieuw spelen</button>
+</div>
+
+<div class="footer">
+© Nuzhat Abi Rabee – Educatief gebruik
+</div>
+
+</div>
+
+<script>
+const questions=[
+{q:"Waarop berust het spirituele pad volgens de uitleg?",
+a:["Op wereldse macht","Op twee pijlers: vermijden van ondergang en richten op tevredenheid","Op afzondering","Op kennis zonder daden"],c:1},
+{q:"Wat betekent het vermijden van ‘subula ar-radā’?",
+a:["Nabijheid tot gevaar","Het volgen van begeerten","Ver verwijderd blijven van de wegen van ondergang","Het verlaten van goede daden"],c:2},
+{q:"Wat zijn ‘manāzil ar-riḍā’?",
+a:["Woningen van werelds geluk","Woningen waardoor men Allah’s tevredenheid verkrijgt","Plaatsen van rust","De wegen van ondergang"],c:1},
+{q:"Waarom gebruikte de dichter het woord ‘tajannabū’?",
+a:["Om lichte afstand aan te geven","Om twijfel te tonen","Om grote afstand en waakzaamheid te benadrukken","Om nabijheid te tonen"],c:2},
+{q:"Wat betekent de regel ‘at-takhliyah qabla at-taḥliyah’?",
+a:["Versiering vóór zuivering","Zuivering vóór versiering","Beide tegelijk","Geen betekenis"],c:1}
+];
+
+let index=0,score=0;
+
+function startGame(){
+document.getElementById("intro").classList.add("hidden");
+document.getElementById("game").classList.remove("hidden");
+showQuestion();
+}
+function showQuestion(){
+const q=questions[index];
+document.getElementById("question").innerText=q.q;
+const c=document.getElementById("choices");
+c.innerHTML="";
+q.a.forEach((t,i)=>{
+const d=document.createElement("div");
+d.className="choice";
+d.innerText=t;
+d.onclick=()=>checkAnswer(d,i);
+c.appendChild(d);
+});
+}
+function checkAnswer(el,i){
+if(i===questions[index].c){el.classList.add("correct");score++;}
+else{el.classList.add("wrong");}
+setTimeout(nextQuestion,700);
+}
+function nextQuestion(){
+index++; if(index<questions.length){showQuestion();} else{endGame();}
+}
+function endGame(){
+document.getElementById("game").classList.add("hidden");
+document.getElementById("result").classList.remove("hidden");
+document.getElementById("score").innerText="Je score: "+score+" van "+questions.length;
+}
+
+/* Service Worker */
+if("serviceWorker" in navigator){
+const swCode=`
+self.addEventListener('install',e=>{
+e.waitUntil(caches.open('nuzhat-pwa').then(c=>c.addAll(['./'])));
+});
+self.addEventListener('fetch',e=>{
+e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));
+});
+`;
+navigator.serviceWorker.register(
+  URL.createObjectURL(new Blob([swCode],{type:"text/javascript"}))
+);
+}
+</script>
+
+</body>
+</html>
